@@ -20,7 +20,7 @@ h1{font:700 2.4rem "Mountains of Christmas",cursive;color:var(--gold);margin:8px
 #wrap::after{content:'🎅';position:absolute;inset:39%;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:2.6rem}
 #result{min-height:96px;font:800 3rem Nunito,sans-serif;color:var(--gold);margin:6px 0 0}
 #result small{display:block;font-size:1.1rem;color:var(--snow)}
-#card{position:relative;height:78vh;min-height:360px;margin:10px 0;background:radial-gradient(#fff,#ffe9b8);border:6px solid var(--gold);border-radius:20px;overflow:hidden;user-select:none}
+#card{position:relative;height:62vh;min-height:320px;margin:10px 0;background:radial-gradient(#fff,#ffe9b8);border:6px solid var(--gold);border-radius:20px;overflow:hidden;user-select:none}
 #card[hidden],#wrap[hidden]{display:none}
 #prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 4.5rem Nunito,sans-serif;color:var(--berry)}
 #prize small{font-size:1.2rem;color:var(--pine)}
@@ -63,9 +63,6 @@ h1{text-shadow:0 0 18px #f5c45199}
 #reel::after{content:'▼';position:absolute;top:6px;left:0;right:0;color:var(--gold);font-size:2rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.fx{display:none}}
 </style>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#10233f">
 </head>
 <body>
 <div id="flash"></div>
@@ -203,6 +200,5 @@ $('reset').onpointerdown=()=>{hold=setTimeout(()=>{
 $('reset').onpointerup=$('reset').onpointerleave=$('reset').onpointercancel=()=>setTimeout(()=>clearTimeout(hold));
 $('reset').oncontextmenu=e=>e.preventDefault();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
