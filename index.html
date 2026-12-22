@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Prize Wheel</title>
+<meta name="claude:search" content="A Christmas prize wheel for party games. Swipe or tap to spin and win a peso prize, sometimes with a bonus. Festive snow, lights and confetti.">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--sky:#10233f;--pine:#1f6b4a;--berry:#b8243c;--gold:#f5c451;--snow:#f4f8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky) radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/46px 46px;color:var(--snow);font:600 16px Nunito,system-ui,sans-serif;text-align:center}
+main{padding:12px 0}
+button{max-width:560px}
+h1{font:700 2.4rem "Mountains of Christmas",cursive;color:var(--gold);margin:8px 0 16px}
+#wrap{position:relative;width:min(96vw,62vh,560px);aspect-ratio:1;margin:10px auto;touch-action:none}
+#wheel{position:absolute;inset:0;border-radius:50%;border:8px solid var(--gold);box-shadow:0 0 30px #f5c45188;background:conic-gradient(#b8243c 0 60deg,#1f6b4a 0 120deg,#b8243c 0 180deg,#1f6b4a 0 240deg,#b8243c 0 300deg,#1f6b4a 0)}
+#wheel span{position:absolute;inset:0;padding-top:9%;font:800 clamp(1.4rem,7vw,2.4rem) Nunito,sans-serif}
+#wrap::before{content:'▼';position:absolute;top:-16px;left:0;right:0;z-index:2;font-size:2.8rem;line-height:1;color:var(--snow);text-shadow:0 3px 6px #000}
+#wrap::after{content:'🎅';position:absolute;inset:39%;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:2.6rem}
+#result{min-height:96px;font:800 3rem Nunito,sans-serif;color:var(--gold);margin:6px 0 0}
+#result small{display:block;font-size:1.1rem;color:var(--snow)}
+#card{position:relative;height:78vh;min-height:360px;margin:10px 0;background:radial-gradient(#fff,#ffe9b8);border:6px solid var(--gold);border-radius:20px;overflow:hidden;user-select:none}
+#card[hidden],#wrap[hidden]{display:none}
+#prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 4.5rem Nunito,sans-serif;color:var(--berry)}
+#prize small{font-size:1.2rem;color:var(--pine)}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#result.win{animation:pop .7s cubic-bezier(.2,1.8,.4,1)}
+button{user-select:none;-webkit-user-select:none;font:800 1.1rem Nunito,sans-serif;border:0;border-radius:40px;padding:14px 24px;margin-top:14px;width:100%;background:var(--gold);color:#3a2500;cursor:pointer}
+button:disabled{opacity:.4}
+button.quiet{background:none;color:var(--snow);border:2px solid #ffffff55;font-size:.95rem}
+#tally{margin:18px 0 0;line-height:1.7}
+main{position:relative;z-index:1}
+h1{text-shadow:0 0 18px #f5c45199}
+.lights{display:flex;justify-content:space-between;font-size:.9rem}
+.lights i{width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 12px 3px currentColor;color:#ff5266;animation:blink 1.2s infinite alternate}
+.lights i:nth-child(3n+2){color:#f5c451;animation-delay:.4s}
+.lights i:nth-child(3n){color:#4fe39a;animation-delay:.8s}
+.card{box-shadow:0 12px 30px #0008,inset 0 0 0 4px var(--gold)}
+#prize{background:radial-gradient(#fff,#ffe9b8)}
+.idle #prize{font-size:5.5rem;animation:wiggle 1.6s infinite}
+.deal{animation:deal .6s cubic-bezier(.2,1.6,.4,1)}
+.win #prize{animation:pop .7s cubic-bezier(.2,1.8,.4,1)}
+#go{box-shadow:0 5px 0 #a97c14}
+#go:active{transform:translateY(4px);box-shadow:none}
+#go:not(:disabled){animation:pulse 1.4s infinite}
+.fx{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards;z-index:0}
+.fx.confetti{z-index:2;width:9px;height:14px}
+@keyframes blink{to{opacity:.25}}
+@keyframes wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
+@keyframes deal{from{transform:translateY(-60px) rotate(-8deg) scale(.7);opacity:0}}
+@keyframes pop{from{transform:scale(.3)}}
+@keyframes pulse{50%{scale:1.04}}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+#flash{position:fixed;inset:0;background:#fff;pointer-events:none;opacity:0;z-index:5}
+.go #flash{animation:flash .6s ease-out}
+@keyframes flash{0%,25%{opacity:1}}
+#reel{position:absolute;inset:0;background:var(--sky);overflow:hidden;z-index:2}
+#reel[hidden]{display:none}
+#strip{display:flex;height:100%;align-items:center;width:max-content}
+#strip b{flex:none;width:min(70vw,340px);height:85%;margin:0 6px;border-radius:20px;border:6px solid var(--gold);background:var(--pine);display:grid;place-items:center;font-size:8rem}
+#strip b:nth-child(even){background:var(--berry)}
+#reel::after{content:'▼';position:absolute;top:6px;left:0;right:0;color:var(--gold);font-size:2rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fx{display:none}}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#10233f">
+</head>
+<body>
+<div id="flash"></div>
+<main>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h1>🎄 Christmas Wheel 🎅</h1>
+<div id="wrap"><div id="wheel"></div></div>
+<div id="card" hidden><div id="prize"></div><canvas id="c" aria-label="Scratch here"></canvas></div>
+<p id="result" aria-live="polite"><small>Swipe the wheel or tap Spin</small></p>
+<button id="go">Spin</button>
+<button id="reset" class="quiet">Reset</button>
+<label id="pick" style="display:block;margin-top:14px;text-decoration:underline;cursor:pointer">🎬 Add green screen laugh video<input id="file" type="file" accept="video/*" hidden></label>
+<div id="laugh" hidden style="position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center"><canvas id="gs" style="width:100%;max-height:100%;object-fit:contain"></canvas></div>
+</main>
+<script>
+// [prize, chance weight, max number of winners]  Change these as you like.
+const PRIZES=[[20,40,Infinity],[50,30,Infinity],[100,18,Infinity],[200,7,5],[300,4,3],[500,1,1]];
+const $=id=>document.getElementById(id);
+let won=[], busy=false, angle=0, timer, startY=null;
+try{won=JSON.parse(localStorage.getItem('xmas-won'))||[]}catch(e){}
+$('wheel').innerHTML=PRIZES.map(([v],i)=>`<span style="transform:rotate(${i*60+30}deg)">${['🎁','🎄','⛄','🔔','⭐','🍬'][i]}</span>`).join('');
+const BONUS=[['again',5],[2,4],[3,2],[5,1]];
+function bonus(v){
+  let r=Math.random()*100;
+  const b=(BONUS.find(p=>(r-=p[1])<0)||[0])[0];
+  return b!=='again'&&v>100?0:b;
+}
+function draw(){
+  const open=PRIZES.filter(([v,,max])=>won.filter(w=>w===v).length<max);
+  let r=Math.random()*open.reduce((a,p)=>a+p[1],0);
+  return (open.find(p=>(r-=p[1])<0)||open[0])[0];
+}
+function spin(){
+  if(busy||$('go').disabled)return;
+  busy=true; $('go').disabled=true; $('reset').disabled=true; showWheel();
+  const v=draw(), m=bonus(v); won.push(v);
+  try{localStorage.setItem('xmas-won',JSON.stringify(won))}catch(e){}
+  $('result').className=''; $('result').innerHTML='<small>Spinning…</small>';
+  const target=360-((Math.random()*6|0)*60+30);
+  const next=angle+1800+((target-angle)%360+360)%360;
+  $('wheel').animate([{transform:`rotate(${angle}deg)`},{transform:`rotate(${next}deg)`}],{duration:3000,easing:'cubic-bezier(.15,.7,.15,1)',fill:'forwards'});
+  angle=next;
+  timer=setTimeout(()=>{
+    $('result').innerHTML='<small>Now scratch your card!</small>';
+    $('prize').innerHTML=m==='again'?`₱${v}<small>Bonus: spin 1 more!</small>`:m?`₱${v*m}<small>${m}x bonus on ₱${v}!</small>`:`₱${v}<small>Merry Christmas!</small>`;
+    again=m==='again'; low=!m&&v<=50; big=v*(+m||1)>=200; openCard();
+  },3200);
+}
+const c=$('c'), x=c.getContext('2d');
+let down=false, covered=false, big=false, again=false, low=false;
+function showWheel(){covered=down=false; $('card').hidden=true; $('wrap').hidden=false}
+function openCard(){
+  document.body.classList.remove('go'); void document.body.offsetWidth; document.body.classList.add('go');
+  $('wrap').hidden=true; $('card').hidden=false;
+  c.width=c.clientWidth; c.height=c.clientHeight;
+  x.globalCompositeOperation='source-over';
+  x.fillStyle='#1f6b4a'; x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#f5c451'; x.font='800 28px Nunito,sans-serif'; x.textAlign='center';
+  x.fillText('❄ Scratch here ❄',c.width/2,c.height/2);
+  covered=true;
+}
+function scratch(e){
+  if(!down)return;
+  const b=c.getBoundingClientRect();
+  x.globalCompositeOperation='destination-out';
+  x.beginPath(); x.arc((e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height,65,0,7); x.fill();
+}
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);scratch(e)};
+c.onpointermove=scratch;
+c.onpointerup=c.onpointercancel=()=>{
+  down=false;
+  if(!covered)return;
+  const d=x.getImageData(0,0,c.width,c.height).data;
+  let clear=0; for(let i=3;i<d.length;i+=64) if(!d[i])clear++;
+  if(clear/(d.length/64)<.45)return;
+  x.clearRect(0,0,c.width,c.height); covered=busy=false;
+  $('go').disabled=!again; $('go').textContent=again?'Spin again':'Spin'; $('reset').disabled=false;
+  $('result').innerHTML=again?'':'<small>Tap Reset for the next player</small>';
+  for(let i=0;i<(big?120:50);i++)drop(true);
+  if(low)laugh();
+};
+let video=null, laughTimer;
+$('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  video=document.createElement('video'); video.playsInline=true; video.src=URL.createObjectURL(f);
+  $('pick').firstChild.textContent='✅ Laugh video ready (tap to change)';
+};
+function stopLaugh(){clearTimeout(laughTimer); $('laugh').hidden=true; $('laugh').style.display='none'; if(video)video.pause()}
+function laugh(){
+  if(!video)return;
+  const g=$('gs'), k=g.getContext('2d',{willReadFrequently:true});
+  $('laugh').hidden=false; $('laugh').style.display='flex';
+  laughTimer=setTimeout(stopLaugh,5000);
+  k.clearRect(0,0,g.width,g.height);
+  video.currentTime=0; video.play().catch(stopLaugh);
+  (function frame(){
+    if($('laugh').hidden)return;
+    if(video.videoWidth){
+      g.width=480; g.height=480*video.videoHeight/video.videoWidth;
+      k.drawImage(video,0,0,g.width,g.height);
+      const im=k.getImageData(0,0,g.width,g.height), d=im.data;
+      for(let i=0;i<d.length;i+=4) if(d[i+1]>90&&d[i+1]>d[i]*1.35&&d[i+1]>d[i+2]*1.35)d[i+3]=0;
+      k.putImageData(im,0,0);
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+$('laugh').onclick=stopLaugh;
+stopLaugh();
+$('go').onclick=spin;
+$('wrap').onpointerdown=e=>{startY=[e.clientX,e.clientY];$('wrap').setPointerCapture(e.pointerId)};
+$('wrap').onpointerup=e=>{if(startY&&Math.hypot(e.clientX-startY[0],e.clientY-startY[1])>30)spin();startY=null};
+function drop(party){
+  const s=document.createElement('span'), r=Math.random;
+  s.className='fx'+(party?' confetti':'');
+  if(party)s.style.background=['#ff5266','#f5c451','#4fe39a','#fff'][r()*4|0]; else s.textContent='❄';
+  s.style.left=r()*100+'vw';
+  s.style.setProperty('--dx',(r()*160-80)+'px');
+  s.style.setProperty('--r',(r()*720-360)+'deg');
+  s.style.animationDuration=(party?1.5+r()*1.8:6+r()*6)+'s';
+  s.onanimationend=()=>s.remove();
+  document.body.appendChild(s);
+}
+setInterval(()=>{if(!document.hidden)drop(false)},350);
+$('reset').onclick=()=>{
+  clearTimeout(timer); showWheel(); busy=false;
+  $('go').disabled=false; $('go').textContent='Spin';
+  $('result').className=''; $('result').innerHTML='<small>Swipe the wheel or tap Spin</small>';
+};
+let hold;
+$('reset').onpointerdown=()=>{hold=setTimeout(()=>{
+  won=[]; try{localStorage.removeItem('xmas-won')}catch(e){}
+  $('result').innerHTML='<small>New party: winner limits cleared</small>';
+},3000)};
+$('reset').onpointerup=$('reset').onpointerleave=$('reset').onpointercancel=()=>setTimeout(()=>clearTimeout(hold));
+$('reset').oncontextmenu=e=>e.preventDefault();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
